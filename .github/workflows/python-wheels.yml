@@ -61,10 +61,10 @@ jobs:
             target: x86_64
           - os: ubuntu-latest
             target: aarch64
-          - os: macos-14
+          - os: macos-15
             target: aarch64
-          # Intel macOS is cross-compiled; GitHub has retired the macos-13 runners.
-          - os: macos-14
+          # Intel macOS is cross-compiled; GitHub has retired the macos-13 and macos-14 runners.
+          - os: macos-15
             target: x86_64
           - os: windows-latest
             target: x64
