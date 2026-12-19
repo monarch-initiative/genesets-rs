@@ -1,16 +1,15 @@
 # genesets-rs
 
-This repository is a monorepo for gene set enrichment, eval exploration, and
-curated gene set interpretation.
+Fast ontology-aware gene set enrichment in Rust, with Python bindings, a
+workflow and report layer, and evals.
 
 - `genesets-rs`: a fast Rust CLI and library for ontology-aware and flat gene
   set enrichment.
 - `genesets-workflows`: a Python workflow package for source preparation,
-  configured evals, reports, curation helpers, and local browser tools.
+  configured evals, reports, and local browser tools.
 - Web explorer: a local, not-yet-deployed UI for browsing generated eval report
   bundles.
-- `curation/`: a LinkML-validated corpus of curated GO interpretations for
-  non-GO gene sets.
+- `genesets` (PyPI): Python bindings to the Rust core (`python/genesets-py`).
 - Metabolite enrichment: `genesets-workflows prepare-chem2go` turns GO-plus
   chemical axioms, Rhea and (optionally) enzyme annotations into
   chemical-to-GO tables the Rust engine runs unchanged; see
@@ -56,8 +55,9 @@ mdbook serve
 ```
 
 The book source lives in `docs/src`. It is organized around the project
-surfaces: compute engine, reports/evals, local web explorer, curated
-interpretation corpus, and reference material.
+surfaces: compute engine, reports/evals, local web explorer, and reference
+material. It is published at
+<https://monarch-initiative.github.io/genesets-rs/>.
 
 ## Workflow Layer
 
@@ -85,7 +85,6 @@ genesets-workflows reactome-flat
 genesets-workflows prepare-reactome-flat --out-dir evals/reactome_flat/generated/current
 genesets-workflows fetch-mygeneset --query 'GSE*' --source-filter msigdb --limit 500 --out-dir evals/expression_like/generated/msigdb_gse_500
 genesets-workflows explore notebooks/generated/go_iba_impact_expression5000_diverse
-genesets-workflows curate --help
 ```
 
 The older script commands for these workflows remain as compatibility wrappers
@@ -117,8 +116,9 @@ uv run --project python/genesets-workflows --extra explorer \
   genesets-workflows explore notebooks/generated/go_iba_impact_expression5000_diverse --open
 ```
 
-The curated gene set browser should be built as a separate static/generated
-view over `curation/genesets/*.yaml`, not as part of the Rust compute engine.
+A curated gene set browser belongs with the curated corpus
+([monarch-initiative/genesets](https://github.com/monarch-initiative/genesets)),
+not in the Rust compute engine.
 
 ## Input Tables
 
@@ -304,26 +304,32 @@ python3 scripts/run_disease20_go_eval.py \
 
 Companion YAML metadata records the cutoff, source file digests, prep settings, row counts, and run timing.
 
-## Curated Gene Set Interpretations
+## Python Bindings
 
-`curation/` holds expert GO-term interpretations of non-GO gene sets, validated
-with LinkML term/reference validators and used as a precision/recall gold
-standard. Each file records biological context, curated GO associations,
-category, confidence, specificity, recovery status, enrichment stats, and
-optional literature evidence.
+`python/genesets-py` wraps the Rust core with PyO3 and is published to PyPI as
+`genesets` (abi3 wheels, Python >= 3.10):
 
-See `curation/README.md` and the mdBook curation section.
+```bash
+pip install genesets
+```
 
-`curation/` holds expert GO-term interpretations of non-GO gene sets (MSigDB
-single-cell, pathway, hallmark, and phenotype sets, plus literature
-disease-activity and GWAS/CRISPR genetics sets), validated with LinkML
-term/reference validators and an OAK obsolescence gate, and used as a
-precision/recall gold standard for the enrichment tool. See `curation/README.md`
-and `evals/iba_vs_benchmark/README.md`.
+Build it locally with `maturin develop` in `python/genesets-py`, or
+`just py-test`.
 
-    just curate-validate
-    just curate-report
+## The Curated Benchmark
 
-**Continuing this work:** start from **`AGENTS.md`**, then the two runbook skills
-in `.claude/skills/` — `curate-geneset` (adding/reviewing an interpretation) and
-`evaluate-enrichment` (scoring a method/evidence variant against the gold).
+The curated GO-interpretation benchmark (expert GO-term interpretations of
+non-GO gene sets, used as a precision/recall gold standard) is maintained in
+[monarch-initiative/genesets](https://github.com/monarch-initiative/genesets),
+together with its schema, validators and drafting tools. The evals here read
+it at a pinned commit:
+
+```bash
+just fetch-corpus
+```
+
+See the mdBook's *Curated Benchmark* page and `evals/iba_vs_benchmark/README.md`.
+
+**Continuing this work:** start from **`AGENTS.md`**, then the
+`evaluate-enrichment` skill in `.claude/skills/` (scoring a method or evidence
+variant against the benchmark).

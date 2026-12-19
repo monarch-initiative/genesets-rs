@@ -4,6 +4,13 @@ This directory contains eval manifests and helper scripts for real-data checks.
 
 Normal `cargo test` does not depend on network access. Evals that fetch public data write to `generated/` directories, which are ignored by git.
 
+The benchmark evals score against the curated GO-interpretation corpus in
+[monarch-initiative/genesets](https://github.com/monarch-initiative/genesets).
+They read it at a pinned commit: `just fetch-corpus` checks out its `curation/`
+directory into `.corpus/curation/`, which is where the scripts look by default
+(set `GENESETS_CURATION` to use another copy). Paths such as
+`curation/genesets/*.yaml` below refer to that corpus.
+
 ## Current Evals
 
 - `expression20`: the preferred small real-query panel, with 20 human MSigDB/MyGeneset.info expression-derived signatures covering cell types, patient disease states, infection/vaccine response, cytokine stimulation, drug response, and cell-line perturbation.
@@ -23,7 +30,7 @@ Normal `cargo test` does not depend on network access. Evals that fetch public d
 - `expression_like`: larger MyGeneset/MSigDB query snapshots, such as GSE or `*_UP`/`*_DN` signatures, for scale tests that look more like differential-expression outputs.
 - `reactome_flat`: the 500 expression-like query snapshot enriched against the official Reactome pathway GMT as a flat target library.
 - [`iba_vs_benchmark`](iba_vs_benchmark/README.md): GOA evidence variants (`all`, `no_contributes_to`, `iba_iea`, `iba`) scored against the human GO-interpretation gold standard in `curation/genesets/`.
-- [`cgsa`](cgsa/README.md): LLM-based gene set interpretation benchmark (Hu et al. 2024 CGSA panel) curated under `curation/cgsa/`.
+- [`cgsa`](cgsa/README.md): LLM-based gene set interpretation benchmark (Hu et al. 2024 CGSA panel) curated under `curation/cgsa/` of the corpus.
 - [`plants`](plants/README.md): Multi-species plant GO-interpretation benchmark (30 gene sets in `curation/plants/`) scoring GOA evidence variants (`all`, `no_contributes_to`, `iba_iea`, `iba`) across *Arabidopsis thaliana* and five DOE/BER bioenergy & oilseed species (*Populus trichocarpa*, *Panicum virgatum*, *Sorghum bicolor*, *Thlaspi arvense*, *Brachypodium distachyon*).
 
 ## Principles

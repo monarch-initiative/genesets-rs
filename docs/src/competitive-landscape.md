@@ -84,7 +84,7 @@ f-scLVM but do not jointly model factors, switch sets off, or refine membership.
 
 ### Connection To The Curated Corpus
 
-The curated gold standard in `curation/` is, structurally, a hand-built version
+The curated gold standard ([monarch-initiative/genesets](https://github.com/monarch-initiative/genesets)) is, structurally, a hand-built version
 of what these models estimate. A single non-GO gene set is not curated to one
 label; it is decomposed into *multiple* GO programs, each with a curator judgment.
 `HALLMARK_INTERFERON_GAMMA_RESPONSE`, for example, resolves into a response-to-

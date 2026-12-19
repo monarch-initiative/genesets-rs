@@ -36,7 +36,8 @@ sys.path.insert(0, str(ROOT / "python" / "genesets-workflows" / "src"))
 
 import prepare_go_eval  # noqa: E402
 from score_method_vs_benchmark import load_gold  # noqa: E402
-from genesets_workflows.curation import model  # noqa: E402
+from genesets_workflows.benchmark import model  # noqa: E402
+from genesets_workflows.benchmark.corpus import curation_dir  # noqa: E402
 
 MAIN_VARIANTS = ["all", "iba", "iba_iea", "aigr_base", "aigr_drop_moa", "aigr_drop_noncore", "aigr_drop_both"]
 # What each variant is compared with: aigr_base (REMOVE/MODIFY/NEW applied) is
@@ -526,7 +527,7 @@ def breadth_arm(args, eval_dir: Path, variants: list[str], report: Path, reviewe
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--eval-dir", required=True, type=Path)
-    parser.add_argument("--genesets-dir", type=Path, default=ROOT / "curation" / "genesets")
+    parser.add_argument("--genesets-dir", type=Path, default=curation_dir(ROOT) / "genesets")
     parser.add_argument("--binary", type=Path, default=ROOT / "target" / "release" / "genesets-rs")
     parser.add_argument("--max-p-adjust", type=float, default=0.05)
     args = parser.parse_args()

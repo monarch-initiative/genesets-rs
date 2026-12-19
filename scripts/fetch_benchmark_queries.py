@@ -22,7 +22,10 @@ from pathlib import Path
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
-GENESETS = ROOT / "curation" / "genesets"
+sys.path.insert(0, str(ROOT / "python" / "genesets-workflows" / "src"))
+
+from genesets_workflows.benchmark.corpus import curation_dir  # noqa: E402
+GENESETS = curation_dir(ROOT) / "genesets"
 BASE_URL = "https://mygeneset.info/v1/geneset"
 
 

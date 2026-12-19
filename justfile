@@ -45,77 +45,46 @@ browser-bundle bundle: browser-stop
     uv run --project python/genesets-workflows --extra explorer \
       genesets-workflows explore {{bundle}} --open --port {{browser_port}}
 
-# --- Curation ---------------------------------------------------------------
+# --- Tests --------------------------------------------------------------------
 
-curation_schema := "curation/schema/genesets_interpretation.yaml"
-curation_oak := "curation/conf/oak_config.yaml"
-gw := "uv run --project python/genesets-workflows --extra curation"
+wf := "uv run --project python/genesets-workflows"
 
-# Run the curation test suite (pytest + doctests).
-curate-test:
-    {{gw}} --with pytest pytest python/genesets-workflows/tests -v
-    {{gw}} --with pytest python -m pytest --doctest-modules \
-      python/genesets-workflows/src/genesets_workflows/curation -v
+# Run every test suite: Rust, Python bindings, workflows.
+test: rust-test py-test workflows-test
 
-# Build every curated ranking from its recipe (committed ones are checked to rebuild unchanged).
-curate-build-rankings:
-    for r in curation/rankings/*.recipe.yaml; do \
-      {{gw}} genesets-workflows curate build-ranking "$r" || exit 1; \
-    done
+# Rust unit, integration and doc tests.
+rust-test:
+    cargo test
 
-# Validate every interpretation YAML under curation/genesets; report every failing file, not just the first.
-curate-validate: curate-build-rankings
-    failed=(); \
-    for f in curation/genesets/*.yaml; do \
-      echo "== $f =="; \
-      {{gw}} genesets-workflows curate validate "$f" || failed+=("$f"); \
-    done; \
-    if (( ${#failed[@]} )); then \
-      printf 'FAILED (%d):\n' "${#failed[@]}"; printf '  %s\n' "${failed[@]}"; exit 1; \
-    fi
+# Build the `genesets` Python bindings (maturin, via the build backend) and run their tests.
+py-test:
+    cd python/genesets-py && uv run --isolated --no-project --with pytest --with . pytest tests -v
 
-# Print the warn-only curation checks (enrichment-only seeds, lone series, note symbols) across the corpus.
-curate-warnings:
-    {{gw}} genesets-workflows curate warnings
+# genesets-workflows unit tests and doctests.
+workflows-test:
+    {{wf}} --with pytest pytest python/genesets-workflows/tests -v
+    {{wf}} --with pytest python -m pytest --doctest-modules python/genesets-workflows/src/genesets_workflows/benchmark -v
 
-# Warn when a branch that changes curated sets also edits the eval README (refresh it in its own eval PR).
-curate-check-eval-readme base="origin/main":
-    changed=$(git diff --name-only {{base}}...HEAD); \
-    if grep -q '^curation/genesets/' <<< "$changed" && grep -qx 'evals/iba_vs_benchmark/README.md' <<< "$changed"; then \
-      echo "WARNING: this branch changes curation/genesets/ and evals/iba_vs_benchmark/README.md; refresh the eval README in its own PR"; \
-    fi
+# --- Curated benchmark (read at a pinned commit) -------------------------------
 
-# Report ontology drift (obsolete / merged / relabelled terms) across the corpus against the current ontologies.
-curate-drift:
-    {{gw}} genesets-workflows curate drift
+# The curated corpus lives in monarch-initiative/genesets; evals read its
+# curation/ directory at this commit. Move it to a release tag when one exists.
+corpus_repo := "https://github.com/monarch-initiative/genesets.git"
+corpus_ref := "f7cf0719498b2e7db133711dbb46e08599785d0f"
 
-# Migrate the drift the ontology itself declares (relabels, merges, single replaced_by); log to curation/ontology_migrations.tsv.
-curate-migrate:
-    {{gw}} genesets-workflows curate drift --apply
+# Sparse-checkout curation/ of the curated corpus at a pinned ref into .corpus/.
+fetch-corpus ref=corpus_ref:
+    rm -rf .corpus
+    git clone --quiet --filter=blob:none --no-checkout --sparse {{corpus_repo}} .corpus
+    git -C .corpus sparse-checkout set curation
+    git -C .corpus checkout --quiet {{ref}}
+    @echo "corpus at $(git -C .corpus rev-parse HEAD) in .corpus/curation ($(ls .corpus/curation/genesets/*.yaml | wc -l | tr -d ' ') sets)"
 
-# Write the index of curated sets (manifest.tsv, derived from the YAML; not committed).
-curate-manifest:
-    {{gw}} genesets-workflows curate manifest --dir curation/genesets
-    {{gw}} genesets-workflows curate manifest --dir curation/cgsa/genesets
+# --- Docs ----------------------------------------------------------------------
 
-# Validate the schema's own ontology-term meanings.
-curate-validate-schema:
-    {{gw}} linkml-term-validator validate-schema {{curation_schema}} -c {{curation_oak}}
-
-# Build the precision/recall report over all curated C8 interpretations.
-curate-report out="curation/report.tsv":
-    {{gw}} genesets-workflows curate report --dir curation/genesets -o {{out}}
-
-# Validate every plant interpretation YAML under curation/plants/genesets.
-curate-validate-plants:
-    for f in curation/plants/genesets/*.yaml; do \
-      echo "== $f =="; \
-      {{gw}} genesets-workflows curate validate "$f" --skip-references || exit 1; \
-    done
-
-# Build the precision/recall report over all curated plant interpretations.
-curate-report-plants out="curation/plants/report.tsv":
-    {{gw}} genesets-workflows curate report --dir curation/plants/genesets -o {{out}}
+# Build the mdBook into book/.
+docs:
+    mdbook build
 
 # --- Metabolite (chemical-to-GO) enrichment ----------------------------------
 

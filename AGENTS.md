@@ -6,122 +6,76 @@ points to. (Applies to any coding agent; Claude Code also auto-loads the skills 
 
 ## What this repo is
 
-- **`genesets-rs`** (Rust, `src/`, `Cargo.toml`) — a fast Fisher-exact GO
-  enrichment tool. Build with `cargo build --release`; the binary is `genesets-rs`.
-- **`python/genesets-workflows`** — a Python (uv) workflow + curation layer with a
-  `genesets-workflows` CLI (typer). Run anything in it via
-  `uv run --project python/genesets-workflows --extra curation …`.
-- **`curation/`** — a hand-curated **GO-interpretation gold standard**: one
-  `genesets/<SET>.yaml` per non-GO gene set recording, per GO term, a curator
-  judgment. It doubles as a precision/recall benchmark for the enrichment tool.
-- **`evals/`** — evaluations, including `iba_vs_benchmark/` (scoring GOA evidence
-  variants against the curated gold).
+Fast ontology-aware gene set enrichment in Rust, plus the layers around it:
 
-## The two workflows you'll most likely continue
+- **`genesets-rs`** (Rust, `src/`, `Cargo.toml`) — a fast Fisher-exact / GSEA /
+  MGSA enrichment engine and CLI. Build with `cargo build --release`; the binary
+  is `genesets-rs`. Benches in `benches/`, examples in `examples/`.
+- **`python/genesets-py`** — PyO3 bindings, published to PyPI as `genesets`
+  (abi3 wheels, built by `.github/workflows/python-wheels.yml` on release).
+- **`python/genesets-workflows`** — a Python (uv) workflow layer: source prep
+  (GO, Reactome, MyGeneset, chem2go), reports, the local explorer, and
+  `genesets_workflows.benchmark`, a read-only loader for the curated benchmark.
+- **`evals/`, `scripts/`, `notebooks/`, `paper/`** — evaluations, their prep and
+  scoring scripts, analysis notebooks, and the paper.
+- **`docs/`** — the mdBook (`book.toml`), published to GitHub Pages.
+
+The curated GO-interpretation benchmark is **not** here. It lives in
+[monarch-initiative/genesets](https://github.com/monarch-initiative/genesets),
+with its schema, validators, drift migration, drafting tools and curation
+skills. This repo must not depend on it, except that evals read its `curation/`
+directory at a pinned commit: `just fetch-corpus` checks it out into
+`.corpus/curation/` (set `GENESETS_CURATION` to use another copy).
+
+## The workflow you'll most likely continue
 
 | Task | Skill | Deep doc |
 |---|---|---|
-| Add/review a curated GO interpretation of a gene set | `.claude/skills/curate-geneset/SKILL.md` | `curation/README.md` + `curation/schema/genesets_interpretation.yaml` |
-| Review a curation PR (or self-review before opening one) | `.claude/skills/review-curation-pr/SKILL.md` | `curation/README.md` |
 | Evaluate an enrichment method / GOA evidence variant vs the gold | `.claude/skills/evaluate-enrichment/SKILL.md` | `evals/iba_vs_benchmark/README.md` |
 
-The skills are runbooks; the READMEs are the authority for the schema, the
-categories, and the findings. Don't duplicate — extend.
+Curating or reviewing gene-set interpretations is done in
+monarch-initiative/genesets, with its `curate-geneset` and
+`review-curation-pr` skills.
 
 ## Conventions (this repo)
 
 - **uv, never `requirements.txt`.** Python commands go through
   `uv run --project python/genesets-workflows …`.
-- **`just` over raw commands.** Key targets: `just curate-validate` (5-gate
-  validation of every interpretation), `just curate-test` (pytest + doctests),
-  `just curate-report` (precision/recall/F1), `just curate-validate-schema`.
+- **`just` over raw commands.** Key targets: `just test` (Rust, bindings,
+  workflows), `just rust-test`, `just py-test`, `just workflows-test`,
+  `just fetch-corpus`, `just docs`.
 - **No try/except cheating.** If something throws unexpectedly, fix the cause;
   don't wrap it to swallow the error.
-- **Doctests are tests** — keep them green (`just curate-test`).
+- **Doctests are tests** — keep them green (`just workflows-test`).
+- **Never commit a built extension** (`python/genesets-py/python/genesets/*.so`).
+- **Releases**: publishing a GitHub release builds the wheels and uploads them to
+  PyPI (the tag is the version). Don't cut one as a side effect of other work.
 
-## The non-negotiable curation discipline (why this gold standard is trustworthy)
+## The eval guardrail
 
-- **Ground in the real membership.** Curate a set from its actual gene list, not
-  the cell type's textbook markers. This is what makes `recovery_status` honest.
-- **OLS-verify every ontology id+label and reject obsolete terms.** The validator's
-  4th gate (ontology drift) checks every term for obsolescence, merges and
-  relabels; the `sqlite:obo` builds retain labels for obsolete classes, so
-  id+label validation alone is not enough.
-- **GO changes are maintenance, not emergencies.** After a GO release, run
-  `just curate-drift`, then `just curate-migrate` for what GO declares
-  (relabels, merges, single `replaced_by`). Obsoletions without a single
-  replacement need a curator `--map OLD=NEW` decision grounded in the members'
-  annotations. Every change is logged to `curation/ontology_migrations.tsv`.
-  Never hand-edit ids to silence the gate.
-- **Evidence snippets are verbatim or absent.** The reference-validator
-  substring-checks every `snippet` against the cited paper. Never fabricate a
-  quote, a gene, or a PMID.
-- **The eval measures the gold; it must never refit it.** `category` (biology) is
-  the scored authority. `recovery_status`/`insight` are curator judgments
-  adjudicated on GOA facts, never auto-updated to match a tool's output — that
-  would make recall-vs-gold circular. See the Guardrail section in
-  `evals/iba_vs_benchmark/README.md`. **If you are editing the gold to raise a
-  recall number, stop.**
+The eval measures the gold; it must never refit it. `category` (biology) is the
+scored authority. `recovery_status`/`insight` are curator judgments adjudicated
+on GOA facts in the curation repo, never auto-updated to match a tool's output —
+that would make recall-vs-gold circular. See the Guardrail section in
+`evals/iba_vs_benchmark/README.md`. **If you are proposing gold edits to raise a
+recall number, stop.**
 
-## Before you open / extend a PR
-
-1. `just curate-validate` — all interpretation YAMLs pass the 5 gates
-   (`just curate-drift` must report no unresolved drift).
-2. `just curate-test` — unit + doctests pass.
-   Report the results of 1 and 2 in the PR description (the CI reviewer
-   cannot run them).
-3. Do not edit `curation/genesets/manifest.tsv`: it is derived from the YAML and
-   not committed. Run `just curate-manifest` if you need the index locally.
-4. If you added evaluable sets, re-run the **evaluate-enrichment** pipeline and
-   put the numbers in the PR description. Do not edit
-   `evals/iba_vs_benchmark/README.md` in a curation PR: its numbers move with
-   GO/GOA releases as well as with the gold, and concurrent curation PRs
-   conflict on it. Refresh it in a separate eval PR, with the
-   **evaluate-enrichment** skill.
-5. Self-review with `.claude/skills/review-curation-pr/SKILL.md` (the checklist
-   the PR reviewer applies).
-
-## Schema axes at a glance (full detail in `curation/README.md`)
-
-- `category` — the biology (core/supporting/nonspecific/…); authoritative.
-- `recovery_status` — `annotation_supported` / `annotation_gap` / `membership_gap`;
-  grounded in the actual membership; orthogonal to `category`.
-- `insight` — `confirmatory` vs `mechanistic`; the eval's recall splits on this
-  (mechanistic insight is ~2× harder to recover).
-- `series` / `series_role` — link contrasting poles of one axis (both poles get the
-  field) so the eval can check they resolve to contrasting interpretations.
-- `published_analyses` — enrichment runs earlier papers reported on the set
-  (tool, annotations, membership, correction, reported terms and the authors'
-  stance). A historical record, never scored and never used to set the axes
-  above.
-
-## Sources in the corpus
-
-MSigDB (`MSIGDB:` — C8 single-cell, C2 pathways, H hallmark, C5:HPO phenotypes)
-and literature (`LIT:` — `DISEASE_ACTIVITY` cell-state programs and `GENETIC`
-GWAS/CRISPR convergences, with membership captured into
-`curation/genesets/lit_members.gmt`). Ranked signatures (a score per gene,
-analyzed with `genesets-rs gsea`) carry a `ranking` block pointing at
-`curation/rankings/<NAME>.rnk.gz`; see "Ranked signatures" in
-`curation/README.md`.
-
-Non-human sets (mouse MSigDB M2 and rat-symbol MSigDB sets, CTD chemical-gene sets for worm/fly/zebrafish
-as `MYGENESET:` ids, and budding/fission yeast deletion screens as `LIT:YEAST_*` /
-`LIT:POMBE_*` from SGD / PomBase phenotypes) carry their own `taxon`. Their membership is in
-`curation/genesets/model_organism_members.gmt`, and they are scored per species
-against that species' GAF by `scripts/run_model_organism_eval.py`; see
-`evals/model_organism_benchmark/README.md`. Never put them in a `goa_human` run.
+When you report eval numbers, quote the corpus ref (`git -C .corpus rev-parse
+HEAD`) and the GO release next to them.
 
 ## Gotchas
 
-- Two GO versions are in play: OAK's `sqlite:obo:go` build (validation) and the
-  release `prepare_go_eval.py` downloads (eval). Pin the eval with
-  `--go-release YYYY-MM-DD` and check the scorer's `eval GO version` line.
-  The dated-release archive moved the human GAF to
+- Two GO versions are in play: OAK's `sqlite:obo:go` build (validation, in the
+  curation repo) and the release `prepare_go_eval.py` downloads (eval). Pin the
+  eval with `--go-release YYYY-MM-DD` and check the scorer's `eval GO version`
+  line. The dated-release archive moved the human GAF to
   `annotations/gaf/HUMAN-uniprot.gaf.gz` in mid-2026; `go_release_urls()`
   resolves either layout.
-
-- `origin` (`cmungall/genesets-rs`) **redirects to `monarch-initiative/genesets`**;
-  pushes print a "repository moved" notice but succeed, and PRs land there.
-- The Descartes fetal atlas (`DESCARTES_FETAL_*` sets) is **PMID:33184181**, not
-  `32848094` (a Dravet-syndrome paper) — a citation that's easy to get wrong.
+- Non-human benchmark sets carry their own `taxon` and are scored per species by
+  `scripts/run_model_organism_eval.py`; never put them in a `goa_human` run.
+- Most ranked signatures (`curation/rankings/*.rnk.gz`) are rebuilt from recipes
+  in the curation repo rather than committed; build them there before running
+  `evals/gsea_benchmark`.
+- This repo's history was split out of monarch-initiative/genesets on
+  2026-12-19 with `git filter-repo`; older PR numbers in commit messages refer to
+  that repository.

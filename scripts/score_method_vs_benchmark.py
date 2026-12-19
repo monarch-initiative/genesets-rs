@@ -46,7 +46,8 @@ PACKAGE_SRC = ROOT / "python" / "genesets-workflows" / "src"
 if PACKAGE_SRC.exists():
     sys.path.insert(0, str(PACKAGE_SRC))
 
-from genesets_workflows.curation import model  # noqa: E402
+from genesets_workflows.benchmark import model  # noqa: E402
+from genesets_workflows.benchmark.corpus import curation_dir  # noqa: E402
 
 CORE = {"core_process", "core_component"}
 
@@ -109,7 +110,7 @@ def gold_terms_missing_from_eval(eval_dir: Path, gold: dict, names: list[str]) -
 
     Such a term can never be recovered, so it lowers recall for a reason that has
     nothing to do with the method: the eval's GO release and the gold have
-    drifted apart (fix with `just curate-drift`/`curate-migrate`, or prepare the
+    drifted apart (fix with `just curate-drift`/`curate-migrate` in monarch-initiative/genesets, or prepare the
     eval with a matching --go-release).
     """
     terms_tsv = eval_dir / "terms.tsv"
@@ -136,7 +137,7 @@ def eval_go_version(eval_dir: Path) -> str:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--eval-dir", required=True, type=Path, help="Prepared dir: <variant>/results.tsv + queries.gmt")
-    parser.add_argument("--genesets-dir", type=Path, default=ROOT / "curation" / "genesets")
+    parser.add_argument("--genesets-dir", type=Path, default=curation_dir(ROOT) / "genesets")
     parser.add_argument("--variants", default="all,no_contributes_to,iba_iea,iba")
     parser.add_argument("--baseline", default="all", help="Variant used for unique-vs-baseline diagnostics.")
     parser.add_argument("--out", type=Path, default=None, help="Optional summary TSV path.")
@@ -161,7 +162,7 @@ def main() -> int:
     missing = gold_terms_missing_from_eval(args.eval_dir, gold, scored)
     if missing:
         print(f"WARNING: {len(missing)} gold GO term(s) are obsolete or unknown in the eval's GO "
-              f"release and can never be recovered: {', '.join(missing)}. Run `just curate-drift`, "
+              f"release and can never be recovered: {', '.join(missing)}. Run `just curate-drift` in monarch-initiative/genesets, "
               "or prepare the eval with a --go-release matching the validation ontology.",
               file=sys.stderr)
         if args.strict:

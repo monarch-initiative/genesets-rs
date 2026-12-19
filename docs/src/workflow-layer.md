@@ -95,13 +95,9 @@ uv run --project python/genesets-workflows --extra explorer \
   genesets-workflows explore notebooks/generated/go_iba_impact_expression5000_diverse
 ```
 
-Use the curation commands when the task is adjudicating or validating curated
-GO interpretations:
-
-```bash
-uv run --project python/genesets-workflows --extra curation \
-  genesets-workflows curate --help
-```
+Adjudicating or validating curated GO interpretations is done with the
+curation tools in
+[monarch-initiative/genesets](https://github.com/monarch-initiative/genesets).
 
 ## Global Diagnostics
 

@@ -84,7 +84,7 @@ a real evaluation.
 
 4. **Score vs gold** —
    ```bash
-   uv run --project python/genesets-workflows --extra curation \
+   uv run --project python/genesets-workflows \
      python scripts/score_method_vs_benchmark.py --eval-dir /tmp/iba_eval \
      --out /tmp/iba_eval/benchmark_scores.tsv
    ```

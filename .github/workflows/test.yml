@@ -1,0 +1,31 @@
+name: test
+
+# Rust tests and the genesets-workflows tests. The Python bindings are tested by
+# python-wheels.yml.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  rust:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo test
+
+  workflows:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v6
+      - uses: extractions/setup-just@v3
+      # Also check that the reader loads every set of the pinned corpus.
+      - run: just fetch-corpus
+      - run: just workflows-test

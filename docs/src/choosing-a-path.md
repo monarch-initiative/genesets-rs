@@ -45,15 +45,15 @@ Start with [Web Explorer](explorer.md) and [Report Bundles](report-bundles.md).
 
 ## I Want Curated Gene Set Interpretations
 
-Use the `curation/` corpus. Each curated YAML file records what a non-GO gene
-set should mean in GO terms, including curator categories, confidence,
-specificity, recovery status, enrichment stats, and evidence.
-
-Start with [Curated Gene Set Interpretations](curation.md), then read the
-[Curation Workflow](curation/workflow.md) and [Schema Reference](curation/schema.md).
+They are curated in
+[monarch-initiative/genesets](https://github.com/monarch-initiative/genesets).
+Each curated YAML file records what a non-GO gene set should mean in GO terms,
+including curator categories, confidence, specificity, recovery status,
+enrichment stats, and evidence. See [Curated Benchmark](curation.md) for how
+the evals here read it.
 
 ## I Want A Public Browser For Curated Gene Sets
 
 Build it as static pages or a workflow-layer web view over the curated YAML,
-not as a Rust-core feature. The recommended path is described in
-[Static Browser Plan](curation/browser-plan.md).
+not as a Rust-core feature. The plan lives with the corpus, in
+monarch-initiative/genesets.

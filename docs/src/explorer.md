@@ -93,7 +93,8 @@ Rust enrichment kernel.
 
 The current explorer browses eval report bundles. A curated gene set browser is
 a related but separate surface: it should read validated interpretation YAML or
-generated JSON from `curation/`, then render one page per curated gene set plus
+generated JSON from the curated corpus
+([monarch-initiative/genesets](https://github.com/monarch-initiative/genesets)), then render one page per curated gene set plus
 indexes by context, collection, category, and recovery status.
 
 Both browsers can share workflow-layer tooling and static assets, but they
@@ -102,4 +103,4 @@ should keep different input contracts:
 - eval explorer: `summary.yaml` plus Parquet report artifacts;
 - curated browser: LinkML-validated YAML plus generated corpus indexes.
 
-See [Static Browser Plan](curation/browser-plan.md).
+The browser plan lives with the corpus.

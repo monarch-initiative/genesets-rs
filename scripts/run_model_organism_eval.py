@@ -30,6 +30,9 @@ from pathlib import Path
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "python" / "genesets-workflows" / "src"))
+
+from genesets_workflows.benchmark.corpus import curation_dir  # noqa: E402
 GAF_BASE = "https://current.geneontology.org/annotations"
 
 # NCBITaxon -> (GO Consortium GAF basename at current.geneontology.org/annotations/
@@ -69,8 +72,8 @@ def run(cmd: list[str]) -> None:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--out-dir", required=True, type=Path)
-    parser.add_argument("--genesets-dir", type=Path, default=ROOT / "curation" / "genesets")
-    parser.add_argument("--members", type=Path, default=ROOT / "curation" / "genesets" / "model_organism_members.gmt")
+    parser.add_argument("--genesets-dir", type=Path, default=curation_dir(ROOT) / "genesets")
+    parser.add_argument("--members", type=Path, default=curation_dir(ROOT) / "genesets" / "model_organism_members.gmt")
     parser.add_argument("--genesets-rs", default=str(ROOT / "target" / "release" / "genesets-rs"))
     args = parser.parse_args()
 

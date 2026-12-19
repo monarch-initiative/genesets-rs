@@ -74,7 +74,7 @@ reproducible if mygeneset.info changes.
 
 ```bash
 cargo build --release
-uv run --project python/genesets-workflows --extra curation \
+uv run --project python/genesets-workflows \
   python scripts/run_model_organism_eval.py --out-dir /tmp/mo_eval
 ```
 

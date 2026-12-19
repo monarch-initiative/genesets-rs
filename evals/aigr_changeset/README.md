@@ -73,7 +73,7 @@ f c7_immunologic 'msigdb.category.code:C7'
 f c8_celltype 'msigdb.category.code:C8'
 # 4. run genesets-rs for every variant x arm, and score
 cargo build --release
-uv run --extra curation python ../../scripts/run_aigr_changeset_eval.py --eval-dir $E
+uv run python ../../scripts/run_aigr_changeset_eval.py --eval-dir $E
 ```
 
 Outputs are in `$E/report/`:

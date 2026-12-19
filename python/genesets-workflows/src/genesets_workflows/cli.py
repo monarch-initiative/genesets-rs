@@ -66,11 +66,6 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         help="Launch a local browser over workflow report bundles.",
         add_help=False,
     )
-    subparsers.add_parser(
-        "curate",
-        help="Curate and validate GO interpretations of gene sets.",
-        add_help=False,
-    )
     parsed, remainder = parser.parse_known_args(argv)
     parsed.remainder = remainder
     return parsed
@@ -121,11 +116,6 @@ def dispatch(command: str) -> Command:
 
         return server.main(argv)
 
-    def curate(argv: list[str] | None = None) -> int:
-        from genesets_workflows.curation import cli as curation_cli
-
-        return curation_cli.main(argv)
-
     commands: dict[str, Command] = {
         "doctor": doctor,
         "go-impact": go_impact.main,
@@ -136,7 +126,6 @@ def dispatch(command: str) -> Command:
         "fetch-mygeneset": mygeneset.main,
         "fetch-mygeneset-stratified": mygeneset_stratified.main,
         "explore": explore,
-        "curate": curate,
     }
     return commands[command]
 

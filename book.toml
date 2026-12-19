@@ -1,12 +1,12 @@
 [book]
-title = "GeneSets Enrichment, Evals, and Curation"
+title = "genesets-rs: Enrichment, Workflows, and Evals"
 authors = ["genesets-rs contributors"]
-description = "A fast gene set enrichment engine, workflow/report layer, local eval explorer, and curated interpretation corpus."
+description = "Fast ontology-aware gene set enrichment in Rust, with a workflow/report layer, local eval explorer, and evals against the curated genesets benchmark."
 language = "en"
 src = "docs/src"
 
 [output.html]
-git-repository-url = "https://github.com/your-org/genesets-rs"
-edit-url-template = "https://github.com/your-org/genesets-rs/edit/main/{path}"
+git-repository-url = "https://github.com/monarch-initiative/genesets-rs"
+edit-url-template = "https://github.com/monarch-initiative/genesets-rs/edit/main/{path}"
 site-url = "/genesets-rs/"
 additional-css = ["docs/src/notebook.css"]

@@ -4,6 +4,8 @@ name: Python wheels
 # bindings in python/genesets-py. Publishing a GitHub release uploads them to
 # PyPI through trusted publishing (environment `pypi`). The package version is
 # the release tag (`v0.2.0` or `0.2.0`), so nothing needs bumping beforehand.
+# PyPI must list this repository (monarch-initiative/genesets-rs, workflow
+# python-wheels.yml, environment pypi) as a trusted publisher for `genesets`.
 on:
   pull_request:
     paths:

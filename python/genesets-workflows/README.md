@@ -2,8 +2,7 @@
 
 `genesets-workflows` is the Python workflow layer around the `genesets-rs` Rust
 CLI. It handles repeatable source preparation, batch plans, report
-orchestration, metadata, DuckDB/Parquet summaries, curation helpers, and the
-local web explorer. The Rust binary remains the compute kernel.
+orchestration, metadata, DuckDB/Parquet summaries, and the local web explorer. The Rust binary remains the compute kernel.
 
 Install from this checkout during development:
 
@@ -26,7 +25,6 @@ genesets-workflows reactome-flat
 genesets-workflows prepare-reactome-flat --out-dir evals/reactome_flat/generated/current
 genesets-workflows fetch-mygeneset --query 'GSE*' --source-filter msigdb --limit 500 --out-dir evals/expression_like/generated/msigdb_gse_500
 genesets-workflows explore notebooks/generated/go_iba_impact_expression5000_diverse
-genesets-workflows curate --help
 ```
 
 The package intentionally communicates with Rust through batch-oriented CLI
@@ -34,5 +32,8 @@ commands that write Parquet. A future `maturin` binding can wrap the same Rust
 core if in-process Python calls become necessary.
 
 The local explorer reads existing report bundles; it does not run enrichment.
-Curated gene set interpretation commands operate on the LinkML-validated YAML
-corpus under `curation/`.
+`genesets_workflows.benchmark` reads the curated GO-interpretation benchmark
+for the evals. The benchmark is curated in
+[monarch-initiative/genesets](https://github.com/monarch-initiative/genesets),
+which also holds its validators and drafting tools; the evals read it at a
+pinned commit (`just fetch-corpus`).

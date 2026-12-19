@@ -18,7 +18,7 @@ guardrail in `evals/iba_vs_benchmark/README.md`).
 Usage (after `cargo build --release`)::
 
     python3 scripts/prepare_go_eval.py --out-dir /tmp/go_eval --variants all
-    uv run --project python/genesets-workflows --extra curation \\
+    uv run --project python/genesets-workflows \\
         python evals/gsea_benchmark/run_benchmark_eval.py --go-dir /tmp/go_eval \\
         --work-dir /tmp/gsea_benchmark --out evals/gsea_benchmark/RESULTS.md
 """
@@ -39,8 +39,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "python" / "genesets-workflows" / "src"))
 
-from genesets_workflows.curation import model  # noqa: E402
-from genesets_workflows.curation.ranking import read_ranking  # noqa: E402
+from genesets_workflows.benchmark import model  # noqa: E402
+from genesets_workflows.benchmark.corpus import curation_dir  # noqa: E402
+from genesets_workflows.benchmark.ranking import read_ranking  # noqa: E402
 from genesets_workflows.sources.mygeneset import (  # noqa: E402
     normalize_gene_values,
     request_json,
@@ -67,7 +68,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--work-dir", required=True, type=Path)
     parser.add_argument("--out", required=True, type=Path)
     parser.add_argument("--binary", default=str(ROOT / "target" / "release" / "genesets-rs"))
-    parser.add_argument("--genesets-dir", type=Path, default=ROOT / "curation" / "genesets")
+    parser.add_argument("--genesets-dir", type=Path, default=curation_dir(ROOT) / "genesets")
     parser.add_argument(
         "--shifts",
         type=lambda value: [float(part) for part in value.split(",")],

@@ -1,20 +1,20 @@
 # Overview
 
-This project is a small monorepo around gene set enrichment, eval exploration,
-and curated gene set interpretation.
+genesets-rs is fast ontology-aware gene set enrichment in Rust, with a Python
+workflow layer for reports and evals.
 
 The main surfaces are:
 
 - `genesets-rs`: a fast Rust compute engine and CLI for ontology-aware and flat
   gene set enrichment.
 - `genesets-workflows`: a Python workflow package for source preparation,
-  configured evals, reports, metadata, curation helpers, and local tools.
+  configured evals, reports, metadata, and local tools.
 - Web explorer: a local browser for generated eval report bundles.
-- Curated interpretation corpus: LinkML-validated YAML interpretations of
-  non-GO gene sets, intended both as a gold standard and as browsable content.
+- `genesets`: Python bindings to the Rust core (PyPI `genesets`).
 
-The repository should stay together for now. The pieces share fixtures,
-schemas, eval definitions, and version history, but each has a clear boundary.
+The curated GO-interpretation benchmark the evals score against is a separate
+repository, [monarch-initiative/genesets](https://github.com/monarch-initiative/genesets);
+see [Curated Benchmark](curation.md).
 
 ## Core Model
 
@@ -38,7 +38,7 @@ The Rust core should accept normalized tables and do one job quickly. It should
 not know about species, evidence codes, ontology release policy, identifier
 mapping, remote services, curation judgments, or web UI state.
 
-Those concerns belong in the workflow and curation layers:
+Those concerns belong in the workflow layer and the curation repository:
 
 - GO, GOA, Reactome, MyGeneSet, and other source-specific adapters;
 - evidence-code filters and release metadata;

@@ -12,34 +12,13 @@ python/*/*.egg-info/
 .pytest_cache/
 .ruff_cache/
 
-# Reference-validator paper cache (rebuilt on demand). The validator's `lookup`
-# command defaults to ./references_cache, so ignore it at any level.
-curation/references_cache/
-references_cache/
+# Built Python extension (maturin develop / build); never committed.
+python/genesets-py/python/genesets/*.so
+python/genesets-py/python/genesets/*.pyd
 
-# Stray OAK ontology cache written at the repo root during validation (the
-# committed label cache lives at curation/cache/, not here).
-/cache/
+# The curated corpus, checked out at a pinned commit by `just fetch-corpus`.
+/.corpus/
 
 # cGSA source workbooks (re-fetched by build_cgsa_data.py; derived TSVs are committed)
 evals/cgsa/data/_workbooks/
-
-# Semi-automated drafts (regenerable via evals/cgsa/draft/draft_cgsa.py)
-curation/cgsa/drafts/
 python/*/target/
-
-# Downloads cached by `genesets-workflows curate build-ranking`.
-.cache/
-
-# Built rankings are rebuilt from their recipes (`just curate-build-rankings`);
-# only those whose recipe sets `store: true` (no stable source URL) are committed.
-curation/rankings/*.rnk.gz
-!curation/rankings/ALZHEIMERS_GWAS_MAGMA.rnk.gz
-!curation/rankings/PARKINSONS_GWAS_MAGMA.rnk.gz
-!curation/rankings/IBD_GWAS_MAGMA.rnk.gz
-!curation/rankings/BONE_MINERAL_DENSITY_GWAS_MAGMA.rnk.gz
-
-# The curation index is derived from the per-set YAML (`just curate-manifest`).
-# Not committed: every curation PR would edit it and conflict with every other.
-curation/genesets/manifest.tsv
-curation/cgsa/genesets/manifest.tsv

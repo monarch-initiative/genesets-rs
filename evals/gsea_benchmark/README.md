@@ -16,7 +16,7 @@ refit (see the guardrail in `evals/iba_vs_benchmark/README.md`).
 ```bash
 python3 scripts/prepare_go_eval.py --out-dir /tmp/go_eval --variants all
 cargo build --release
-uv run --project python/genesets-workflows --extra curation \
+uv run --project python/genesets-workflows \
   python evals/gsea_benchmark/run_benchmark_eval.py --go-dir /tmp/go_eval \
   --work-dir /tmp/gsea_benchmark --out evals/gsea_benchmark/RESULTS.md
 ```

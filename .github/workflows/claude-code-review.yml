@@ -97,34 +97,25 @@ jobs:
 
             Review this pull request. Get the change with `gh pr diff` and
             `gh pr view` (the checkout is shallow). Start by reading AGENTS.md, which describes
-            the repo and its conventions. The repo has three parts:
-            - genesets-rs: a Rust Fisher-exact GO enrichment tool (src/, Cargo.toml)
-              with Python bindings (python/genesets-py, abi3 wheels).
-            - python/genesets-workflows: a uv/typer workflow and curation layer.
-            - curation/: a hand-curated GO-interpretation gold standard, one
-              curation/genesets/<SET>.yaml per gene set. For changes here, follow
-              .claude/skills/curate-geneset/SKILL.md, curation/README.md and the
-              schema in curation/schema/genesets_interpretation.yaml.
+            the repo and its conventions. The repo has these parts:
+            - genesets-rs: a Rust enrichment engine and CLI (src/, Cargo.toml)
+              with Python bindings (python/genesets-py, abi3 wheels on PyPI as `genesets`).
+            - python/genesets-workflows: a uv workflow, report and explorer layer.
+            - evals/, scripts/, notebooks/: evaluations, including scoring against
+              the curated benchmark from monarch-initiative/genesets, read at a
+              pinned commit.
 
-            For code changes, focus on:
+            Focus on:
             - Correctness of the enrichment statistics and set handling
-            - Tests (pytest style, doctests) covering the change
+            - Tests (pytest style, doctests, cargo tests) covering the change
             - Repo conventions: uv not requirements.txt, just targets, typer CLI,
               no try/except that swallows errors, no needless duplication
-
-            For curation changes, focus on:
-            - Follow .claude/skills/review-curation-pr/SKILL.md for curation changes.
-            - Grounding in the set's real membership, not textbook markers
-            - GO / ontology ids and labels correct, specific, and not obsolete
-            - Evidence: PMIDs real and on-topic; snippets verbatim from the paper,
-              never fabricated
-            - category / recovery_status / insight judgments well reasoned; the
-              gold must never be refit to match a method's output
-            - No manifest.tsv in the diff: it is derived (just curate-manifest) and gitignored
+            - Evals never refit the curated gold (see the guardrail in
+              evals/iba_vs_benchmark/README.md)
 
             Be constructive and specific. For each issue found, indicate severity:
-            - 🔴 CRITICAL: Must fix (wrong results, wrong or obsolete GO terms,
-              fabricated PMIDs or quotes, broken validation)
+            - 🔴 CRITICAL: Must fix (wrong results, broken builds or tests,
+              data loss)
             - 🟡 IMPORTANT: Should fix (missing tests or evidence, weak
               justification, convention violations)
             - 🔵 SUGGESTION: Nice to have (style, clarity, extra coverage)

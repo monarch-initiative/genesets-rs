@@ -2,7 +2,7 @@
 name: evaluate-enrichment
 description: >-
   Use when evaluating a GO enrichment method or a GOA evidence variant (all vs
-  IBA vs IBA+IEA vs no-contributes_to) against the curated benchmark in this repo
+  IBA vs IBA+IEA vs no-contributes_to) against the curated genesets benchmark
   — the IBA/evidence-ablation eval. Covers building queries.gmt, prepare_go_eval,
   running genesets-rs, and scoring with the confirmatory/mechanistic split and the
   recovery_status diagnostics, plus the don't-refit-the-gold guardrail.
@@ -11,7 +11,9 @@ description: >-
 # Evaluating enrichment against the curated benchmark
 
 This scores an enrichment run's GO terms against external ground truth: the
-curator-validated CORE terms in `curation/genesets/*.yaml`. Unlike the
+curator-validated CORE terms in `curation/genesets/*.yaml` of
+[monarch-initiative/genesets](https://github.com/monarch-initiative/genesets),
+read at a pinned commit. Unlike the
 `evals/go_iba_impact_*` analyses (which compare annotation variants to *each
 other*, no ground truth), this is a real precision/recall measurement.
 
@@ -20,13 +22,19 @@ current headline numbers, and the guardrail. This skill is the runbook.
 
 ## Pipeline
 
+0. **Fetch the corpus** at the pinned commit (`just fetch-corpus`, or
+   `just fetch-corpus <tag-or-sha>`). It lands in `.corpus/curation/`, where the
+   scripts look by default; set `GENESETS_CURATION` to score a local checkout of
+   the curation repo instead (for example a branch with new sets).
+
 All generated artifacts live under a scratch dir (e.g. `/tmp/iba_eval/`) and are
 NOT committed; rerun to regenerate.
 
 1. **Build `queries.gmt`** — the member genes of every evaluable set.
    - MSigDB sets: fetched from mygeneset.info (`_id` = set name) → a `queries.msigdb`
      base. See `scripts/fetch_mygeneset_query.py`.
-   - `LIT:` sets: `curation/genesets/lit_members.gmt` (captured from primary sources).
+   - `LIT:` sets: `.corpus/curation/genesets/lit_members.gmt` (captured from primary sources).
+   - `scripts/fetch_benchmark_queries.py --out /tmp/iba_eval/queries.gmt` does both.
    - `queries.gmt` = `queries.msigdb` + `lit_members.gmt`. Each line:
      `<gene_set_name>\t<desc>\tGENE1\tGENE2…`. The first field must equal the YAML
      `gene_set_name` (the scorer joins on it).
@@ -49,15 +57,16 @@ NOT committed; rerun to regenerate.
 
 4. **Score vs the gold:**
    ```bash
-   uv run --project python/genesets-workflows --extra curation \
+   uv run --project python/genesets-workflows \
      python scripts/score_method_vs_benchmark.py --eval-dir /tmp/iba_eval \
      --out /tmp/iba_eval/benchmark_scores.tsv
    ```
 
 The scorer prints the eval's GO `data-version` and warns when a gold GO term is
 obsolete or unknown in that release (`--strict` fails). Such a term is
-unrecoverable, so fix the skew with `just curate-drift` or a matching
-`--go-release`; never treat it as a method's recall loss. Quote the GO version
+unrecoverable, so fix the skew with a matching
+`--go-release`, or report it for `just curate-drift` in the curation repo;
+never treat it as a method's recall loss. Quote the GO version
 next to any numbers you report.
 
 ## Metrics (per variant)
@@ -72,18 +81,18 @@ next to any numbers you report.
   item, NOT an automatic gold edit.
 
 For per-set diagnostics (which terms a set recovered, by insight/recovery_status),
-load the gold via `genesets_workflows.curation.model.load_interpretation` and the
+load the gold via `genesets_workflows.benchmark.model.load_interpretation` and the
 hits from `<variant>/results.tsv` (`query_id` → `target_id`); see the inline
 scripts in `evals/iba_vs_benchmark/README.md`.
 
 ## Adding new sets to the eval
 
-When the **curate-geneset** skill adds sets, fold them in before re-scoring:
-append MSigDB memberships to `queries.msigdb` and `LIT:` memberships are already
-in `lit_members.gmt`; rebuild `queries.gmt = queries.msigdb + lit_members.gmt`;
-re-run steps 3–4. The GO+GOA download (step 2) can be reused.
-A curation PR reports the new numbers in its description; refresh the
-headline numbers in `evals/iba_vs_benchmark/README.md` in a separate eval PR.
+New sets are curated in monarch-initiative/genesets. To score them, move the
+corpus pin (`just fetch-corpus <new-ref>`, and update `corpus_ref` in the
+justfile when the change is meant to stick), rebuild `queries.gmt`, and re-run
+steps 3–4. The GO+GOA download (step 2) can be reused. Refresh the headline
+numbers in `evals/iba_vs_benchmark/README.md` in an eval PR here, quoting the
+corpus ref and GO release. Eval numbers in a curation PR are optional.
 
 ## The guardrail — the eval measures, it never refits the gold
 
@@ -94,7 +103,7 @@ recovers. Refitting them would make recall-vs-gold circular (the tool couldn't b
 "wrong" because truth would be redefined to match it) and forfeit the gold's
 independence across methods and GOA versions. `gap_recovered` disagreements are
 inputs to deliberate curator review, not relabels. If you find yourself editing
-`curation/genesets/*.yaml` to raise a recall number, stop — that is the failure
+`curation/genesets/*.yaml` (in the curation repo) to raise a recall number, stop — that is the failure
 mode this guardrail exists to prevent.
 
 Calibration note: even all-GOA recovers only ~56% of CORE terms under Bonferroni,

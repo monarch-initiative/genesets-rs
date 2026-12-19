@@ -12,8 +12,6 @@
 - Keep eval runners on Parquet by default.
 - Move remaining ad hoc eval/source scripts into `genesets-workflows`.
 - Add workflow config schema validation and `genesets-rs` version checks.
-- Add a `genesets-workflows curate build-pages` command or equivalent static
-  corpus page generator.
 
 ## Medium Term
 
