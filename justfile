@@ -65,12 +65,12 @@ workflows-test:
     {{wf}} --with pytest pytest python/genesets-workflows/tests -v
     {{wf}} --with pytest python -m pytest --doctest-modules python/genesets-workflows/src/genesets_workflows/benchmark -v
 
-# --- Curated benchmark (read at a pinned commit) -------------------------------
+# --- Curated benchmark (read at a pinned release) ------------------------------
 
 # The curated corpus lives in monarch-initiative/genesets; evals read its
-# curation/ directory at this commit. Move it to a release tag when one exists.
+# curation/ directory at this release tag. Quote it next to any eval numbers.
 corpus_repo := "https://github.com/monarch-initiative/genesets.git"
-corpus_ref := "f7cf0719498b2e7db133711dbb46e08599785d0f"
+corpus_ref := "curation-2026-12-19"
 
 # Sparse-checkout curation/ of the curated corpus at a pinned ref into .corpus/.
 fetch-corpus ref=corpus_ref:
