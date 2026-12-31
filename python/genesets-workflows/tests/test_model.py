@@ -4,6 +4,7 @@ fetched) that every curated set in the pinned corpus loads."""
 from pathlib import Path
 
 import pytest
+import yaml
 
 from genesets_workflows.benchmark import model
 from genesets_workflows.benchmark.corpus import curation_dir
@@ -62,6 +63,39 @@ def test_roundtrip_drops_none(example, tmp_path):
     model.dump_interpretation(interp, out)
     assert "null" not in out.read_text()
     assert model.load_interpretation(out) == interp
+
+
+RECORDS = Path(__file__).parent / "data" / "curation"
+ZHEN = RECORDS / "LIT_ZHEN_2026_PODOCYTE_ADR_DEPLETED.yaml"
+UBE2I = RECORDS / "LIT_ATLAS_3778_WI38_UBE2I_KNOCKDOWN_DN.yaml"
+
+
+def test_real_record_study_records():
+    assert model.load_interpretation(ZHEN).study_records == ["PMID:42865039"]
+    assert model.load_interpretation(UBE2I).study_records == []
+
+
+@pytest.mark.parametrize(("path", "status"), [(ZHEN, "corrected"), (UBE2I, "not_stated")])
+def test_real_record_correction_status(path, status):
+    (analysis,) = model.load_interpretation(path).published_analyses
+    assert analysis.correction_status == status
+
+
+@pytest.mark.parametrize(("path", "note"), [
+    (ZHEN, None),
+    (UBE2I, "The Figure 6 analysis does not specify the reference gene universe used by DAVID."),
+])
+def test_real_record_flaws(path, note):
+    (analysis,) = model.load_interpretation(path).published_analyses
+    assert analysis.flaws == [model.AnalysisFlaw("background_not_reported", note)]
+
+
+@pytest.mark.parametrize("path", [ZHEN, UBE2I], ids=lambda p: p.stem)
+def test_real_record_roundtrip(path, tmp_path):
+    """Dumping a real record keeps every field it had."""
+    out = tmp_path / "rt.yaml"
+    model.dump_interpretation(model.load_interpretation(path), out)
+    assert yaml.safe_load(out.read_text()) == yaml.safe_load(path.read_text())
 
 
 CORPUS = curation_dir(ROOT) / "genesets"
